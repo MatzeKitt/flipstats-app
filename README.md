@@ -51,6 +51,28 @@ Launch arguments for development:
 - `--uitesting`: keeps all data in memory only.
 - `--sample-data`: inserts example players and games on launch.
 
+## Release
+
+Everything for the App Store listing is in [AppStore/metadata.md](AppStore/metadata.md): texts, URLs, review notes, privacy and age rating answers. The privacy policy is [PRIVACY.md](PRIVACY.md).
+
+1. Raise `CURRENT_PROJECT_VERSION` in [project.yml](project.yml) for every upload, and `MARKETING_VERSION` for every new App Store version. Run `xcodegen generate`.
+2. Take the screenshots:
+
+   ```sh
+   AppStore/take-screenshots.sh
+   ```
+
+3. Archive and upload in Xcode (*Product → Archive*, then *Distribute App → App Store Connect*), or from the command line:
+
+   ```sh
+   xcodebuild archive -project FlipStats.xcodeproj -scheme FlipStats -configuration Release \
+     -destination 'generic/platform=iOS' -archivePath build/FlipStats.xcarchive -allowProvisioningUpdates
+   xcodebuild -exportArchive -archivePath build/FlipStats.xcarchive \
+     -exportOptionsPlist AppStore/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
+   ```
+
+The export options upload the build to App Store Connect directly; the app record must exist there first.
+
 ## App icon
 
 The icon uses the colors of the Flip 7 box cover. [Icon/FlipStats-Icon.svg](Icon/FlipStats-Icon.svg) is the complete icon; it is also rendered to `FlipStats/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.
