@@ -1,0 +1,69 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "display-p3:0.56078,0.91765,0.83922,1.00000",
+      "display-p3:0.01176,0.63922,0.76863,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "4-Seven.svg",
+          "name" : "4-Seven",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              -7.7999999999999545,
+              -3.6000000000000227
+            ]
+          }
+        },
+        {
+          "glass" : false,
+          "image-name" : "3-Card-Front.svg",
+          "name" : "3-Card-Front",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              23.699999999999932
+            ]
+          }
+        },
+        {
+          "glass" : false,
+          "image-name" : "2-Cards-Back.svg",
+          "name" : "2-Cards-Back",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              0.6368831310655878
+            ]
+          }
+        },
+        {
+          "hidden" : true,
+          "image-name" : "1-Background.svg",
+          "name" : "1-Background"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

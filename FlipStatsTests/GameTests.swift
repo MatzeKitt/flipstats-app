@@ -1,0 +1,111 @@
+import SwiftData
+import Testing
+@testable import FlipStats
+
+@MainActor
+struct GameTests {
+	let container: ModelContainer
+	let context: ModelContext
+
+	init() throws {
+		container = try ModelContainer(
+			for: Player.self, Game.self, GameParticipant.self,
+			configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+		)
+		context = container.mainContext
+	}
+
+	private func makePlayers(_ names: String...) -> [Player] {
+		names.map { name in
+			let player = Player(name: name)
+			context.insert(player)
+			return player
+		}
+	}
+
+	@Test func keepsPlayOrder() {
+		let players = makePlayers("Clara", "Anna", "Ben")
+		let game = Game.create(players: players, in: context)
+
+		#expect(game.orderedParticipants.map(\.displayName) == ["Clara", "Anna", "Ben"])
+		#expect(game.targetScore == 200)
+		#expect(game.roundCount == 0)
+		#expect(game.leaders.isEmpty)
+	}
+
+	@Test func sumsRoundsPerPlayer() {
+		let game = Game.create(players: makePlayers("Anna", "Ben"), in: context)
+
+		game.addRound([25, 0])
+		game.addRound([40, 33])
+		game.addRound([0, 51])
+
+		#expect(game.roundCount == 3)
+		#expect(game.orderedParticipants.map(\.total) == [65, 84])
+		#expect(game.points(inRound: 1) == [40, 33])
+		#expect(game.standings.map(\.displayName) == ["Ben", "Anna"])
+		#expect(game.leaders.map(\.displayName) == ["Ben"])
+	}
+
+	@Test func editsAndRemovesRounds() {
+		let game = Game.create(players: makePlayers("Anna", "Ben"), in: context)
+		game.addRound([10, 20])
+		game.addRound([30, 40])
+		game.addRound([50, 60])
+
+		game.updateRound(1, points: [0, 45])
+		#expect(game.orderedParticipants.map(\.total) == [60, 125])
+
+		game.removeRound(0)
+		#expect(game.roundCount == 2)
+		#expect(game.points(inRound: 0) == [0, 45])
+		#expect(game.orderedParticipants.map(\.total) == [50, 105])
+
+		game.removeRound(5)
+		#expect(game.roundCount == 2)
+	}
+
+	@Test func detectsTargetScore() {
+		let game = Game.create(players: makePlayers("Anna", "Ben"), targetScore: 100, in: context)
+		game.addRound([60, 30])
+		#expect(!game.hasReachedTarget)
+
+		game.addRound([40, 10])
+		#expect(game.hasReachedTarget)
+	}
+
+	@Test func winnersOnlyOnceFinished() {
+		let game = Game.create(players: makePlayers("Anna", "Ben", "Clara"), in: context)
+		game.addRound([120, 90, 205])
+
+		#expect(game.winners.isEmpty)
+		#expect(game.orderedParticipants.allSatisfy { !$0.isWinner })
+
+		game.finish()
+		#expect(game.winners.map(\.displayName) == ["Clara"])
+
+		game.reopen()
+		#expect(game.winners.isEmpty)
+	}
+
+	@Test func tieCountsForAllLeaders() {
+		let game = Game.create(players: makePlayers("Anna", "Ben", "Clara"), in: context)
+		game.addRound([210, 210, 150])
+		game.finish()
+
+		#expect(game.winners.map(\.displayName) == ["Anna", "Ben"])
+	}
+
+	@Test func deletedPlayerKeepsNameInGame() throws {
+		let players = makePlayers("Anna", "Ben")
+		let game = Game.create(players: players, in: context)
+		game.addRound([10, 20])
+		try context.save()
+
+		context.delete(players[0])
+		try context.save()
+
+		#expect(game.orderedParticipants.map(\.displayName) == ["Anna", "Ben"])
+		#expect(game.orderedParticipants.first?.player == nil)
+	}
+}
