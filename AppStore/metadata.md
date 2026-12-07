@@ -19,7 +19,7 @@ The texts do not mention "Flip 7": a third-party trademark in the name, subtitle
 
 If the name "FlipStats" is taken, App Store Connect says so when you create the app.
 
-## Version 1.0.0
+## Version 0.1.0
 
 ### Promotional text [170]
 
