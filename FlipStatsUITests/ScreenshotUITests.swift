@@ -23,7 +23,6 @@ final class ScreenshotUITests: XCTestCase {
 
 	@MainActor
 	func testAppStoreScreenshots() throws {
-		XCUIDevice.shared.appearance = .light
 		XCUIDevice.shared.orientation = .portrait
 
 		let app = XCUIApplication()
@@ -59,12 +58,21 @@ final class ScreenshotUITests: XCTestCase {
 		XCTAssertTrue(app.staticTexts["Ben"].waitForExistence(timeout: 3))
 		save(app, name: "5-Spieler")
 
-		// Dark mode variant of the statistics.
-		XCUIDevice.shared.appearance = .dark
+	}
+
+	/// Expects the simulator in dark mode: `take-screenshots.sh` switches it with `simctl ui`,
+	/// because `XCUIDevice.appearance` does not reliably reach the app before the screenshot.
+	@MainActor
+	func testAppStoreScreenshotDarkMode() throws {
+		XCUIDevice.shared.orientation = .portrait
+
+		let app = XCUIApplication()
+		app.launchArguments = ["--uitesting", "--sample-data"]
+		app.launch()
+
 		tab("Statistik", in: app).tap()
-		RunLoop.current.run(until: Date().addingTimeInterval(1))
+		XCTAssertTrue(app.descendants(matching: .any)["statistics-Anna"].waitForExistence(timeout: 3))
 		save(app, name: "6-Statistik-Dunkel")
-		XCUIDevice.shared.appearance = .light
 	}
 
 	/// The tab bar is a `UITabBar` on iPhone and a segmented bar at the top on iPad.
