@@ -73,6 +73,15 @@ Everything for the App Store listing is in [AppStore/metadata.md](AppStore/metad
 
 The export options upload the build to App Store Connect directly; the app record must exist there first.
 
+4. Tag the version and push the tag:
+
+   ```sh
+   git tag -a v1.2.3 -m "Release notes in Markdown"
+   git push origin v1.2.3
+   ```
+
+   The [release workflow](.github/workflows/release.yml) publishes a GitHub release with the tag message as its notes. A lightweight tag gets a list of commits since the previous tag instead. The tag must match `MARKETING_VERSION` in [project.yml](project.yml), or the workflow fails.
+
 ## App icon
 
 The icon uses the colors of the Flip 7 box cover. [Icon/FlipStats-Icon.svg](Icon/FlipStats-Icon.svg) is the complete icon; it is also rendered to `FlipStats/Assets.xcassets/AppIcon.appiconset/AppIcon.png`.

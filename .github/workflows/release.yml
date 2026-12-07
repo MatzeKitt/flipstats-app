@@ -1,0 +1,54 @@
+name: Release
+
+# Pushing a tag like v1.2.3 publishes a GitHub release with the tag message as its
+# notes. The iOS app isn't built here: Xcode Cloud builds it and uploads it to App
+# Store Connect. The tag only has to match MARKETING_VERSION in project.yml.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Read version from tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME isn't a version like v1.2.3."
+            exit 1
+          fi
+          marketing_version=$(sed -nE 's/^ *MARKETING_VERSION: *"?([^"]*)"?$/\1/p' project.yml)
+          if [ "$version" != "$marketing_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match MARKETING_VERSION $marketing_version in project.yml."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Write release notes
+        run: |
+          # checkout turns annotated tags into lightweight ones, so fetch them again.
+          git fetch --force --tags
+          if [ "$(git cat-file -t "$GITHUB_REF_NAME")" = tag ]; then
+            git tag -l --format='%(contents:subject)%0a%0a%(contents:body)' "$GITHUB_REF_NAME" > notes.md
+          elif previous=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null); then
+            git log --no-merges --format='- %s' "$previous..$GITHUB_REF_NAME" > notes.md
+          else
+            git log --no-merges --format='- %s' "$GITHUB_REF_NAME" > notes.md
+          fi
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag --title "FlipStats $VERSION" --notes-file notes.md
