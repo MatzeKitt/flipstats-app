@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Enters (or edits) the points of all players for one round.
+/// Enters (or edits) the points and skulls of all players for one round.
 struct RoundEntryView: View {
 	@Environment(\.dismiss) private var dismiss
 
@@ -13,10 +13,13 @@ struct RoundEntryView: View {
 	private let participants: [GameParticipant]
 
 	@State private var entries: [String]
+	/// Skulls everyone has at the end of the round.
+	@State private var skulls: [Int]
 	@State private var isConfirmingDelete = false
 	@FocusState private var focusedIndex: Int?
 
 	private static let maximumDigits = 3
+	private static let maximumSkulls = 20
 
 	init(game: Game, round: Int?, onSave: @escaping (Bool) -> Void) {
 		self.game = game
@@ -32,10 +35,18 @@ struct RoundEntryView: View {
 
 			return String(points)
 		})
+		_skulls = State(initialValue: participants.map { participant in
+			participant.skullCount(afterRound: round ?? game.roundCount - 1)
+		})
+	}
+
+	/// Index of the entered round.
+	private var roundIndex: Int {
+		round ?? game.roundCount
 	}
 
 	private var roundNumber: Int {
-		(round ?? game.roundCount) + 1
+		roundIndex + 1
 	}
 
 	private var points: [Int] {
@@ -51,6 +62,16 @@ struct RoundEntryView: View {
 					}
 				} footer: {
 					Text("Leere Felder zählen als 0 Punkte (z. B. wenn jemand ausgeschieden ist).")
+				}
+
+				Section {
+					ForEach(participants.indices, id: \.self) { index in
+						skullRow(for: index)
+					}
+				} header: {
+					Text("Totenköpfe")
+				} footer: {
+					Text("Ein Totenkopf zeigt, dass jemand etwas Schlechtes getan hat, und bleibt in den nächsten Runden erhalten. Mit „–“ entfernst du einen, auch aus einer früheren Runde. Die Statistik zählt alle erhaltenen Totenköpfe.")
 				}
 
 				if round != nil {
@@ -140,6 +161,40 @@ struct RoundEntryView: View {
 		}
 	}
 
+	private func skullRow(for index: Int) -> some View {
+		let participant = participants[index]
+		let count = skulls[index]
+		let change = count - participant.skullCount(afterRound: roundIndex - 1)
+
+		return Stepper(value: $skulls[index], in: 0...max(Self.maximumSkulls, count)) {
+			HStack(spacing: 12) {
+				PlayerAvatar(participant: participant, size: 32)
+
+				VStack(alignment: .leading, spacing: 2) {
+					Text(participant.displayName)
+					Text(skullSummary(count: count, change: change))
+						.font(.caption)
+						.foregroundStyle(change < 0 ? Color.flipCoral : Color.secondary)
+				}
+			}
+		}
+		.accessibilityValue(skullSummary(count: count, change: change, spoken: true))
+		.accessibilityIdentifier("skullStepper-\(index)")
+	}
+
+	/// The skulls at the end of the round and how they changed in it, e.g. "💀💀 · +1".
+	private func skullSummary(count: Int, change: Int, spoken: Bool = false) -> String {
+		var parts = [count > 0 ? (spoken ? Formatting.skulls(count) : Formatting.skullIcons(count)) : "Keine"]
+
+		if change > 0 {
+			parts.append(spoken ? "\(change) neu" : "+\(change)")
+		} else if change < 0 {
+			parts.append(spoken ? "\(-change) entfernt" : "−\(-change)")
+		}
+
+		return parts.joined(separator: spoken ? ", " : " · ")
+	}
+
 	private var isLastField: Bool {
 		(focusedIndex ?? 0) >= participants.count - 1
 	}
@@ -154,9 +209,9 @@ struct RoundEntryView: View {
 
 	private func save() {
 		if let round {
-			game.updateRound(round, points: points)
+			game.updateRound(round, points: points, skulls: skulls)
 		} else {
-			game.addRound(points)
+			game.addRound(points, skulls: skulls)
 		}
 
 		onSave(round == nil)

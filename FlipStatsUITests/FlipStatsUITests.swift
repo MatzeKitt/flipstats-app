@@ -40,15 +40,15 @@ final class FlipStatsUITests: XCTestCase {
 		attachScreenshot(app, name: "2-Neues-Spiel")
 		app.buttons["startGameButton"].tap()
 
-		// Round 1
+		// Round 1: Ben gets two skulls.
 		XCTAssertTrue(app.buttons["addRoundButton"].waitForExistence(timeout: 3))
-		enterRound(app, points: ["120", "35", ""])
+		enterRound(app, points: ["120", "35", ""], skulls: [2: 2])
 		XCTAssertEqual(app.staticTexts["total-Clara"].label, "120")
 		XCTAssertEqual(app.staticTexts["total-Anna"].label, "35")
 		XCTAssertEqual(app.staticTexts["total-Ben"].label, "0")
 
-		// Round 2 reaches the target score and offers to finish.
-		enterRound(app, points: ["90", "41", "77"])
+		// Round 2 reaches the target score and offers to finish. Anna gets a skull, Ben loses one from round 1.
+		enterRound(app, points: ["90", "41", "77"], skulls: [1: 1], removedSkulls: [2: 1])
 		XCTAssertEqual(app.staticTexts["total-Clara"].label, "210")
 
 		let finishButton = app.alerts.buttons["Spiel beenden"]
@@ -59,6 +59,20 @@ final class FlipStatsUITests: XCTestCase {
 		let banner = app.descendants(matching: .any)["winnerBanner"]
 		XCTAssertTrue(banner.waitForExistence(timeout: 3))
 		XCTAssertTrue(banner.label.contains("Clara"))
+		XCTAssertEqual(app.staticTexts["skullTotal-Ben"].label, "1")
+		XCTAssertEqual(app.staticTexts["skullTotal-Anna"].label, "1")
+		XCTAssertEqual(app.staticTexts["skullTotal-Clara"].label, "0")
+		XCTAssertTrue(app.descendants(matching: .any)["roundCell-0-2"].label.contains("2 Totenköpfe erhalten"))
+		XCTAssertTrue(app.descendants(matching: .any)["roundCell-1-2"].label.contains("1 Totenkopf entfernt"))
+
+		// Correct round 1: Ben only got one skull, so the one removed in round 2 was his last.
+		app.descendants(matching: .any)["roundCell-0-2"].tap()
+		let benSkulls = app.steppers["skullStepper-2"]
+		XCTAssertTrue(benSkulls.waitForExistence(timeout: 3))
+		benSkulls.buttons.element(boundBy: 0).tap()
+		app.buttons["saveRoundButton"].tap()
+		XCTAssertEqual(app.staticTexts["skullTotal-Ben"].label, "0")
+		XCTAssertEqual(app.staticTexts["total-Ben"].label, "77")
 		attachScreenshot(app, name: "4-Spiel-beendet")
 
 		// Statistics
@@ -70,7 +84,13 @@ final class FlipStatsUITests: XCTestCase {
 	}
 
 	@MainActor
-	private func enterRound(_ app: XCUIApplication, points: [String]) {
+	/// `skulls` and `removedSkulls` map a player's index in play order to the number of taps on + and –.
+	private func enterRound(
+		_ app: XCUIApplication,
+		points: [String],
+		skulls: [Int: Int] = [:],
+		removedSkulls: [Int: Int] = [:]
+	) {
 		app.buttons["addRoundButton"].tap()
 
 		for (index, value) in points.enumerated() where !value.isEmpty {
@@ -78,6 +98,20 @@ final class FlipStatsUITests: XCTestCase {
 			XCTAssertTrue(field.waitForExistence(timeout: 3))
 			field.tap()
 			field.typeText(value)
+		}
+
+		for (index, taps) in skulls {
+			let increment = app.steppers["skullStepper-\(index)"].buttons.element(boundBy: 1)
+			(0..<taps).forEach { _ in increment.tap() }
+		}
+
+		for (index, taps) in removedSkulls {
+			let decrement = app.steppers["skullStepper-\(index)"].buttons.element(boundBy: 0)
+
+			for _ in 0..<taps {
+				XCTAssertTrue(decrement.isEnabled, "No skull left to remove")
+				decrement.tap()
+			}
 		}
 
 		app.buttons["saveRoundButton"].tap()

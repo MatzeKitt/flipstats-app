@@ -62,7 +62,9 @@ struct StatisticsView: View {
 		Section {
 			Picker("Sortierung", selection: $sortOrder.animation()) {
 				ForEach(StatisticsSortOrder.allCases) { order in
-					Text(order.title).tag(order)
+					Text(order.title)
+						.accessibilityLabel(order.accessibilityTitle)
+						.tag(order)
 				}
 			}
 			.pickerStyle(.segmented)
@@ -110,6 +112,8 @@ private struct PlayerStatisticsRow: View {
 				MetricView(value: "\(statistics.wins)", title: "Siege", isHighlighted: highlighted == .wins)
 				MetricView(value: "\(statistics.totalPoints)", title: "Punkte", isHighlighted: highlighted == .points)
 				MetricView(value: Formatting.average(statistics.averagePoints), title: "Ø / Spiel", isHighlighted: highlighted == .average)
+				MetricView(value: "\(statistics.skulls)", title: "💀", isHighlighted: highlighted == .skulls)
+					.accessibilityLabel(Formatting.skulls(statistics.skulls))
 			}
 		}
 		.padding(.vertical, 4)

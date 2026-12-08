@@ -18,20 +18,20 @@ struct PlayerStatisticsTests {
 		context = container.mainContext
 		[anna, ben, clara].forEach(context.insert)
 
-		// Game 1: Anna 210, Ben 150 → Anna wins.
+		// Game 1: Anna 210, Ben 150 → Anna wins. Anna gets a skull and loses it again, Ben gets two.
 		let first = Game.create(players: [anna, ben], in: context)
-		first.addRound([110, 80])
-		first.addRound([100, 70])
+		first.addRound([110, 80], skulls: [1, 0])
+		first.addRound([100, 70], skulls: [0, 2])
 		first.finish()
 
-		// Game 2: Ben 205, Clara 205, Anna 90 → Ben and Clara tie.
+		// Game 2: Ben 205, Clara 205, Anna 90 → Ben and Clara tie. Ben gets one skull, Anna three.
 		let second = Game.create(players: [ben, clara, anna], in: context)
-		second.addRound([205, 205, 90])
+		second.addRound([205, 205, 90], skulls: [1, 0, 3])
 		second.finish()
 
 		// Game 3 is still running and must not count.
 		let running = Game.create(players: [anna, clara], in: context)
-		running.addRound([300, 0])
+		running.addRound([300, 0], skulls: [5, 1])
 	}
 
 	@Test func aggregatesFinishedGamesOnly() {
@@ -43,6 +43,8 @@ struct PlayerStatisticsTests {
 		#expect(stats.averagePoints == 150)
 		#expect(stats.winRate == 0.5)
 		#expect(stats.bestGame == 210)
+		// Received skulls count, even the one removed again.
+		#expect(stats.skulls == 4)
 	}
 
 	@Test func tiesCountAsWinForEveryone() {
@@ -59,6 +61,7 @@ struct PlayerStatisticsTests {
 		#expect(stats.averagePoints == nil)
 		#expect(stats.winRate == nil)
 		#expect(stats.bestGame == nil)
+		#expect(stats.skulls == 0)
 	}
 
 	@Test func ranksByChosenMetric() {
@@ -71,5 +74,7 @@ struct PlayerStatisticsTests {
 		#expect(stats.ranked(by: .wins).map(\.name) == ["Clara", "Ben", "Anna"])
 		// Anna and Ben both played two games: tie broken by wins, then average.
 		#expect(stats.ranked(by: .games).map(\.name) == ["Ben", "Anna", "Clara"])
+		// Anna 4, Ben 3, Clara 0 (the running game doesn't count).
+		#expect(stats.ranked(by: .skulls).map(\.name) == ["Anna", "Ben", "Clara"])
 	}
 }

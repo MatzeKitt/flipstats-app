@@ -35,7 +35,7 @@ struct GameDetailView: View {
 				Text("Runden")
 			} footer: {
 				if game.roundCount > 0 {
-					Text("Tippe auf eine Runde, um sie zu bearbeiten oder zu löschen.")
+					Text("Tippe auf eine Runde, um Punkte und Totenköpfe zu bearbeiten oder die Runde zu löschen.")
 				}
 			}
 		}
@@ -184,6 +184,12 @@ private struct StandingRow: View {
 						Image(systemName: game.isFinished ? "trophy.fill" : "crown.fill")
 							.foregroundStyle(Color.flipCoral)
 							.font(.caption)
+					}
+
+					if participant.skullCount > 0 {
+						Text(Formatting.skullIcons(participant.skullCount))
+							.font(.caption)
+							.accessibilityLabel(Formatting.skulls(participant.skullCount))
 					}
 				}
 
