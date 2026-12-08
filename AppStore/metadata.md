@@ -19,7 +19,13 @@ The texts do not mention "Flip 7": a third-party trademark in the name, subtitle
 
 If the name "FlipStats" is taken, App Store Connect says so when you create the app.
 
-## Version 0.1.0
+## Version 0.2.0
+
+### What's New [4000]
+
+```text
+Neu sind Totenköpfe: Wenn jemand in einer Runde etwas Schlechtes tut, bekommt er einen Totenkopf – auch mehrere pro Runde. Totenköpfe bleiben in den folgenden Runden erhalten, bis du sie wieder entfernst. In der Rundenübersicht siehst du, in welcher Runde jemand einen bekommen oder verloren hat, und die Statistik zählt, wie viele Totenköpfe jeder Spieler insgesamt erhalten hat.
+```
 
 ### Promotional text [170]
 
@@ -38,8 +44,11 @@ Wähle die Mitspieler aus und lege die Reihenfolge per Drag-and-drop fest. Nach 
 SPIELENDE
 Sobald jemand die Zielpunktzahl erreicht, bietet FlipStats an, das Spiel zu beenden. Bei Gleichstand zählt das Spiel für alle Führenden als Sieg.
 
+TOTENKÖPFE
+Hat jemand etwas Schlechtes getan, bekommt er einen Totenkopf – auch mehrere pro Runde. Totenköpfe bleiben über die folgenden Runden erhalten, bis du sie wieder entfernst. Die Rundenübersicht zeigt, wann jemand einen bekommen oder verloren hat.
+
 STATISTIK
-Für jeden Spieler siehst du Spiele, Siege, Punkte, den Durchschnitt pro Spiel und die Siegquote. Die Rangliste lässt sich nach jedem dieser Werte sortieren. Gezählt werden nur beendete Spiele.
+Für jeden Spieler siehst du Spiele, Siege, Punkte, den Durchschnitt pro Spiel, die erhaltenen Totenköpfe und die Siegquote. Die Rangliste lässt sich nach jedem dieser Werte sortieren. Gezählt werden nur beendete Spiele.
 
 SPIELER UND AVATARE
 Jeder Spieler bekommt einen Avatar: ein Emoji, ein Memoji- oder Genmoji-Sticker, ein Foto oder – mit Apple Intelligence – ein Bild, das Image Playground aus deiner Beschreibung erzeugt. Ohne Avatar zeigt die App die Initialen. Gelöschte Spieler bleiben in vergangenen Spielen mit ihrem Namen sichtbar.

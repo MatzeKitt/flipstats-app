@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Points of every round as a table: one column per player (play order), one row per round.
+/// Points and skull changes of every round as a table: one column per player (play order), one row per round.
 /// Fills the available width and scrolls horizontally once there are too many players.
 struct RoundsTable: View {
 	let game: Game
@@ -44,10 +44,29 @@ struct RoundsTable: View {
 
 					ForEach(participants) { participant in
 						let points = participant.score(inRound: round) ?? 0
+						let received = participant.receivedSkulls(inRound: round)
+						let removed = participant.removedSkulls(inRound: round)
 
 						cell(round: round) {
-							Text("\(points)")
-								.foregroundStyle(points == 0 ? Color.flipCoral : Color.primary)
+							HStack(spacing: 4) {
+								if received > 0 {
+									Text("+\(received)💀")
+										.font(.caption2)
+										.foregroundStyle(.secondary)
+								}
+
+								if removed > 0 {
+									Text("−\(removed)💀")
+										.font(.caption2)
+										.foregroundStyle(Color.flipCoral)
+								}
+
+								Text("\(points)")
+									.foregroundStyle(points == 0 ? Color.flipCoral : Color.primary)
+							}
+							.accessibilityElement(children: .ignore)
+							.accessibilityLabel(cellLabel(points: points, received: received, removed: removed))
+							.accessibilityIdentifier("roundCell-\(round)-\(participant.order)")
 						}
 					}
 				}
@@ -63,9 +82,37 @@ struct RoundsTable: View {
 				}
 			}
 			.fontWeight(.bold)
+
+			if game.hasSkulls {
+				GridRow {
+					Text("💀")
+						.accessibilityLabel("Totenköpfe")
+
+					ForEach(participants) { participant in
+						Text("\(participant.skullCount)")
+							.foregroundStyle(participant.skullCount > 0 ? Color.primary : Color.secondary)
+							.accessibilityIdentifier("skullTotal-\(participant.displayName)")
+					}
+				}
+				.font(.subheadline)
+			}
 		}
 		.monospacedDigit()
 		.padding(.vertical, 6)
+	}
+
+	private func cellLabel(points: Int, received: Int, removed: Int) -> String {
+		var parts = [Formatting.points(points)]
+
+		if received > 0 {
+			parts.append("\(Formatting.skulls(received)) erhalten")
+		}
+
+		if removed > 0 {
+			parts.append("\(Formatting.skulls(removed)) entfernt")
+		}
+
+		return parts.joined(separator: ", ")
 	}
 
 	private func cell<Content: View>(round: Int, @ViewBuilder content: () -> Content) -> some View {

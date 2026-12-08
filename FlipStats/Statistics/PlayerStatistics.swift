@@ -10,6 +10,8 @@ struct PlayerStatistics: Identifiable, Equatable {
 	let wins: Int
 	let totalPoints: Int
 	let bestGame: Int?
+	/// Skulls received over all finished games.
+	let skulls: Int
 
 	init(player: Player) {
 		let finished = player.participations.filter { $0.game?.isFinished == true }
@@ -21,6 +23,7 @@ struct PlayerStatistics: Identifiable, Equatable {
 		wins = finished.filter(\.isWinner).count
 		totalPoints = finished.reduce(0) { $0 + $1.total }
 		bestGame = finished.map(\.total).max()
+		skulls = finished.reduce(0) { $0 + $1.receivedSkullCount }
 	}
 
 	/// Average points per game, `nil` without any finished game.
@@ -39,6 +42,7 @@ enum StatisticsSortOrder: String, CaseIterable, Identifiable {
 	case points
 	case average
 	case games
+	case skulls
 
 	var id: Self { self }
 
@@ -48,7 +52,13 @@ enum StatisticsSortOrder: String, CaseIterable, Identifiable {
 		case .points: "Punkte"
 		case .average: "Ø Punkte"
 		case .games: "Spiele"
+		case .skulls: "💀"
 		}
+	}
+
+	/// Spoken title for VoiceOver, where `title` is an emoji.
+	var accessibilityTitle: String {
+		self == .skulls ? "Totenköpfe" : title
 	}
 }
 
@@ -61,6 +71,7 @@ extension Array where Element == PlayerStatistics {
 			case .points: { Double($0.totalPoints) }
 			case .average: { $0.averagePoints ?? -1 }
 			case .games: { Double($0.gamesPlayed) }
+			case .skulls: { Double($0.skulls) }
 			}
 
 			let lhsKeys = [primary(lhs), Double(lhs.wins), lhs.averagePoints ?? -1]

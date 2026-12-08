@@ -65,6 +65,71 @@ struct GameTests {
 		#expect(game.roundCount == 2)
 	}
 
+	@Test func carriesSkullsOverRounds() {
+		let game = Game.create(players: makePlayers("Anna", "Ben"), in: context)
+		game.addRound([10, 20], skulls: [2, 0])
+		game.addRound([30, 40])
+		game.addRound([50, 60], skulls: [3, 1])
+
+		#expect(game.skullCounts(afterRound: 0) == [2, 0])
+		#expect(game.skullCounts(afterRound: 1) == [2, 0])
+		#expect(game.skullCounts(afterRound: 2) == [3, 1])
+		#expect(game.orderedParticipants.map(\.receivedSkulls) == [[2, 0, 1], [0, 0, 1]])
+		#expect(game.orderedParticipants.map(\.skullCount) == [3, 1])
+		#expect(game.hasSkulls)
+
+		// Skulls don't change the points.
+		#expect(game.orderedParticipants.map(\.total) == [90, 120])
+	}
+
+	@Test func removesSkullsFromEarlierRounds() {
+		let game = Game.create(players: makePlayers("Anna", "Ben"), in: context)
+		game.addRound([10, 20], skulls: [2, 1])
+		game.addRound([30, 40], skulls: [1, 0])
+
+		let anna = game.orderedParticipants[0]
+		#expect(anna.receivedSkulls(inRound: 1) == 0)
+		#expect(anna.removedSkulls(inRound: 1) == 1)
+		#expect(game.orderedParticipants.map(\.skullCount) == [1, 0])
+
+		// Removing doesn't lower the number of received skulls.
+		#expect(game.orderedParticipants.map(\.receivedSkullCount) == [2, 1])
+		#expect(game.hasSkulls)
+	}
+
+	@Test func editsSkullsOfEarlierRounds() {
+		let game = Game.create(players: makePlayers("Anna", "Ben"), in: context)
+		game.addRound([10, 20], skulls: [2, 0])
+		game.addRound([30, 40], skulls: [1, 0])
+
+		// Editing only the points keeps the skulls.
+		game.updateRound(0, points: [15, 20])
+		#expect(game.skullCounts(afterRound: 0) == [2, 0])
+
+		// Anna only got one skull in round 1; removing one in round 2 still applies.
+		game.updateRound(0, points: [15, 20], skulls: [1, 0])
+		#expect(game.skullCounts(afterRound: 0) == [1, 0])
+		#expect(game.skullCounts(afterRound: 1) == [0, 0])
+		#expect(game.orderedParticipants[0].receivedSkullCount == 1)
+
+		game.removeRound(0)
+		#expect(game.orderedParticipants[0].removedSkulls(inRound: 0) == 1)
+		#expect(game.skullCounts(afterRound: 0) == [0, 0])
+		#expect(!game.hasSkulls)
+	}
+
+	@Test func neverGoesBelowZeroSkulls() {
+		let game = Game.create(players: makePlayers("Anna"), in: context)
+		game.addRound([10], skulls: [-2])
+		#expect(game.skullCounts(afterRound: 0) == [0])
+
+		game.addRound([10], skulls: [1])
+		game.updateRound(0, points: [10], skulls: [3])
+		game.updateRound(1, points: [10], skulls: [0])
+		game.updateRound(0, points: [10], skulls: [0])
+		#expect(game.skullCounts(afterRound: 1) == [0])
+	}
+
 	@Test func detectsTargetScore() {
 		let game = Game.create(players: makePlayers("Anna", "Ben"), targetScore: 100, in: context)
 		game.addRound([60, 30])

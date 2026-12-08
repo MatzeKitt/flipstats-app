@@ -83,16 +83,33 @@ final class Game {
 		orderedParticipants.map { $0.score(inRound: round) ?? 0 }
 	}
 
+	/// Skulls everyone has at the end of a round, in play order.
+	func skullCounts(afterRound round: Int) -> [Int] {
+		orderedParticipants.map { $0.skullCount(afterRound: round) }
+	}
+
+	/// Whether anyone received a skull in this game.
+	var hasSkulls: Bool {
+		participants.contains { $0.receivedSkullCount > 0 }
+	}
+
 	/// Appends a round. `points` must be in play order.
-	func addRound(_ points: [Int]) {
-		updateRound(roundCount, points: points)
+	/// `skulls` are the skulls everyone has at the end of the round, in play order;
+	/// without them, everyone keeps the skulls of the previous round.
+	func addRound(_ points: [Int], skulls: [Int]? = nil) {
+		updateRound(roundCount, points: points, skulls: skulls)
 		roundCount += 1
 	}
 
-	/// Replaces the points of an existing round. `points` must be in play order.
-	func updateRound(_ round: Int, points: [Int]) {
+	/// Replaces the points of an existing round and, if given, the skulls everyone has at its end,
+	/// both in play order. Without `skulls`, the skulls of the round stay as they are.
+	func updateRound(_ round: Int, points: [Int], skulls: [Int]? = nil) {
 		for (participant, value) in zip(orderedParticipants, points) {
 			participant.setScore(value, inRound: round)
+		}
+
+		for (participant, count) in zip(orderedParticipants, skulls ?? []) {
+			participant.setSkullCount(count, afterRound: round)
 		}
 	}
 
@@ -103,6 +120,16 @@ final class Game {
 
 		for participant in participants where participant.scores.indices.contains(round) {
 			participant.scores.remove(at: round)
+		}
+
+		for participant in participants {
+			if participant.receivedSkulls.indices.contains(round) {
+				participant.receivedSkulls.remove(at: round)
+			}
+
+			if participant.removedSkulls.indices.contains(round) {
+				participant.removedSkulls.remove(at: round)
+			}
 		}
 
 		roundCount -= 1
