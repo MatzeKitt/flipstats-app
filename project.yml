@@ -12,12 +12,19 @@ settings:
     CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: "QR2CW5GWB2"
+packages:
+  # Reports crashes to Rustrak; see `FlipStats/Support/CrashReporter.swift`.
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    from: 9.38.0
 targets:
   FlipStats:
     type: application
     platform: iOS
     sources:
       - FlipStats
+    dependencies:
+      - package: Sentry
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kittmedia.FlipStats

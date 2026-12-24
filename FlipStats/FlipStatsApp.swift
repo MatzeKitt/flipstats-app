@@ -3,7 +3,15 @@ import SwiftUI
 
 @main
 struct FlipStatsApp: App {
-	private let container: ModelContainer = {
+	private let container: ModelContainer
+
+	init() {
+		// Before the store opens, so a failure there is reported too.
+		CrashReporter.start()
+		container = Self.makeContainer()
+	}
+
+	private static func makeContainer() -> ModelContainer {
 		let arguments = ProcessInfo.processInfo.arguments
 		let schema = Schema([Player.self, Game.self, GameParticipant.self])
 		let configuration = ModelConfiguration(
@@ -22,7 +30,7 @@ struct FlipStatsApp: App {
 		} catch {
 			fatalError("Could not create the model container: \(error)")
 		}
-	}()
+	}
 
 	var body: some Scene {
 		WindowGroup {

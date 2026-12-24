@@ -1,10 +1,10 @@
 # Datenschutzerklärung für FlipStats
 
-Stand: 7. Dezember 2026
+Stand: 23. Dezember 2026
 
 ## Kurz gesagt
 
-FlipStats erhebt keine personenbezogenen Daten. Alles, was du in der App einträgst, bleibt auf deinem Gerät. Die App hat kein Konto, keine Werbung, keine Analyse- oder Tracking-Werkzeuge und baut keine Verbindung zu einem Server auf.
+Alles, was du in der App einträgst, bleibt auf deinem Gerät. Die App hat kein Konto, keine Werbung und keine Analyse- oder Tracking-Werkzeuge. Nur wenn sie abstürzt, sendet sie mir einen Bericht mit technischen Details. Das kannst du ausschalten.
 
 ## Verantwortlicher
 
@@ -19,6 +19,19 @@ Damit FlipStats funktioniert, speichert die App lokal auf deinem Gerät:
 - die Spiele mit Mitspielern, Reihenfolge, Zielpunktzahl und den Punkten jeder Runde.
 
 Diese Daten werden weder an mich noch an Dritte übertragen. Ich habe also auch keinen Zugriff darauf.
+
+## Absturzberichte
+
+Stürzt FlipStats ab, sendet die App beim nächsten Start einen Bericht an meinen eigenen Server (`rustrak.kittmedia.com`), damit ich den Fehler beheben kann. Andere Unternehmen bekommen ihn nicht. Der Bericht enthält:
+
+- die Stelle im Code, an der die App abgestürzt ist, und was sie in diesem Moment sonst getan hat,
+- die Fehlermeldung und die Dateipfade der App und der verwendeten Systembibliotheken,
+- die Version der App und den Zeitpunkt, zu dem sie gestartet wurde,
+- das Gerätemodell, die iOS-Version, die Regionseinstellung und den Arbeitsspeicher.
+
+Er enthält weder deine Spieler und Spiele noch eine Kennung von dir oder deinem Gerät. Wie bei jeder Verbindung sieht der Server die IP-Adresse, von der der Bericht kommt.
+
+Solange die App nicht abstürzt, sendet sie nichts. Du kannst die Berichte jederzeit ausschalten: Tippe im Tab „Spiele“ auf das Zahnrad und schalte „Absturzberichte senden“ aus.
 
 ## Fotos
 
@@ -38,4 +51,4 @@ Spieler und Spiele kannst du jederzeit in der App löschen. Löschst du die App,
 
 ## Fragen
 
-Da ich keine Daten von dir erhalte, kann ich dir auch keine Auskunft darüber geben oder sie löschen. Hast du trotzdem Fragen zum Datenschutz, erreichst du mich unter der oben genannten Adresse.
+Da ein Absturzbericht keine Kennung enthält, kann ich ihn dir nicht zuordnen. Hast du Fragen zum Datenschutz, erreichst du mich unter der oben genannten Adresse.
