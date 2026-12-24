@@ -20,43 +20,58 @@ final class AppearanceUITests: XCTestCase {
 		let app = XCUIApplication()
 		app.launchArguments = ["--uitesting", "--sample-data"]
 		app.launch()
-		assertAppearance(.dark, of: app, "launch, device dark")
+		try assertAppearance(.dark, of: app, "launch, device dark")
 
 		app.tabBars.buttons["Statistik"].tap()
-		assertAppearance(.dark, of: app, "statistics, device dark")
+		try assertAppearance(.dark, of: app, "statistics, device dark")
 
 		XCUIDevice.shared.appearance = .light
-		assertAppearance(.light, of: app, "device switched to light")
+		try assertAppearance(.light, of: app, "device switched to light")
 
 		XCUIDevice.shared.appearance = .dark
-		assertAppearance(.dark, of: app, "device switched to dark")
+		try assertAppearance(.dark, of: app, "device switched to dark")
 
 		app.terminate()
 		XCUIDevice.shared.appearance = .light
 		app.launch()
-		assertAppearance(.light, of: app, "launch, device light")
+		try assertAppearance(.light, of: app, "launch, device light")
 	}
 
 	/// Compares the average brightness of the screen; light screens are mostly white, dark ones black.
+	///
+	/// A newly created simulator ignores a change of the appearance until its first restart. Apple's own
+	/// Settings app doesn't follow either then, which says nothing about this app, so the test is skipped.
 	@MainActor
-	private func assertAppearance(_ expected: XCUIDevice.Appearance, of app: XCUIApplication, _ context: String, file: StaticString = #filePath, line: UInt = #line) {
-		var brightness = 0.0
-		let deadline = Date().addingTimeInterval(3)
-
-		repeat {
-			brightness = averageBrightness(app.screenshot().image)
-			if (expected == .dark) == (brightness < 0.5) {
-				break
-			}
-			RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-		} while Date() < deadline
+	private func assertAppearance(_ expected: XCUIDevice.Appearance, of app: XCUIApplication, _ context: String, file: StaticString = #filePath, line: UInt = #line) throws {
+		let isFollowing = waitForAppearance(expected, of: app)
 
 		let attachment = XCTAttachment(screenshot: app.screenshot())
 		attachment.name = context
 		attachment.lifetime = .keepAlways
 		add(attachment)
 
-		XCTAssertEqual(brightness < 0.5, expected == .dark, "\(context): brightness \(brightness)", file: file, line: line)
+		if !isFollowing {
+			let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+			settings.launch()
+			defer { settings.terminate() }
+			try XCTSkipUnless(waitForAppearance(expected, of: settings), "\(context): the simulator ignores the appearance until it's restarted")
+		}
+
+		XCTAssertTrue(isFollowing, "\(context): the app doesn't follow", file: file, line: line)
+	}
+
+	@MainActor
+	private func waitForAppearance(_ expected: XCUIDevice.Appearance, of app: XCUIApplication) -> Bool {
+		let deadline = Date().addingTimeInterval(3)
+
+		repeat {
+			if (expected == .dark) == (averageBrightness(app.screenshot().image) < 0.5) {
+				return true
+			}
+			RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+		} while Date() < deadline
+
+		return false
 	}
 
 	private func averageBrightness(_ image: UIImage) -> Double {
