@@ -147,17 +147,17 @@ struct AvatarGeneratorSheet: ViewModifier {
 
 	@ViewBuilder
 	private func presenting(_ content: Content) -> some View {
-		if #available(iOS 18.4, *) {
+		if #available(iOS 27.0, *) {
 			sheet(on: content)
 				.imagePlaygroundGenerationStyle(style.playgroundStyle)
 		} else if #available(iOS 18.1, *) {
-			sheet(on: content)
+			controllerSheet(on: content)
 		} else {
 			content
 		}
 	}
 
-	@available(iOS 18.1, *)
+	@available(iOS 27.0, *)
 	private func sheet(on content: Content) -> some View {
 		content.imagePlaygroundSheet(
 			isPresented: $isPresented,
@@ -169,6 +169,26 @@ struct AvatarGeneratorSheet: ViewModifier {
 			receive(glyph.imageContent, isGlyph: true)
 		} onCancellation: {
 			storage.pendingResult = nil
+		}
+	}
+
+	/// Before iOS 27, SwiftUI's sheet can't hand back a Genmoji, but its view controller can.
+	@available(iOS 18.1, *)
+	private func controllerSheet(on content: Content) -> some View {
+		content.sheet(isPresented: $isPresented) {
+			ImagePlaygroundController(concepts: concepts, style: style) { result in
+				switch result {
+				case let .image(url):
+					// The file is temporary: read it before the handler returns.
+					receive(Self.readData(at: url), isGlyph: false)
+				case let .glyph(glyph):
+					receive(glyph.imageContent, isGlyph: true)
+				case .cancelled:
+					storage.pendingResult = nil
+				}
+				isPresented = false
+			}
+			.ignoresSafeArea()
 		}
 	}
 
@@ -228,5 +248,55 @@ struct AvatarGeneratorSheet: ViewModifier {
 		var conceptsPrompt: String?
 		/// `[ImagePlaygroundConcept]`, typed loosely because the type needs iOS 18.1.
 		var concepts: Any?
+	}
+}
+
+/// Image Playground's view controller, configured once and never changed while it is open.
+@available(iOS 18.1, *)
+private struct ImagePlaygroundController: UIViewControllerRepresentable {
+	enum Result {
+		case image(URL)
+		case glyph(NSAdaptiveImageGlyph)
+		case cancelled
+	}
+
+	let concepts: [ImagePlaygroundConcept]
+	let style: AvatarGenerationStyle
+	let onFinish: (Result) -> Void
+
+	func makeUIViewController(context: Context) -> ImagePlaygroundViewController {
+		let controller = ImagePlaygroundViewController()
+		controller.concepts = concepts
+		controller.delegate = context.coordinator
+		if #available(iOS 18.4, *) {
+			controller.selectedGenerationStyle = style.playgroundStyle
+		}
+		return controller
+	}
+
+	func updateUIViewController(_ controller: ImagePlaygroundViewController, context: Context) {}
+
+	func makeCoordinator() -> Coordinator {
+		Coordinator(onFinish: onFinish)
+	}
+
+	final class Coordinator: NSObject, ImagePlaygroundViewController.Delegate {
+		private let onFinish: (Result) -> Void
+
+		init(onFinish: @escaping (Result) -> Void) {
+			self.onFinish = onFinish
+		}
+
+		func imagePlaygroundViewController(_ controller: ImagePlaygroundViewController, didCreateImageAt imageURL: URL) {
+			onFinish(.image(imageURL))
+		}
+
+		func imagePlaygroundViewController(_ controller: ImagePlaygroundViewController, didCreate adaptiveImageGlyph: NSAdaptiveImageGlyph) {
+			onFinish(.glyph(adaptiveImageGlyph))
+		}
+
+		func imagePlaygroundViewControllerDidCancel(_ controller: ImagePlaygroundViewController) {
+			onFinish(.cancelled)
+		}
 	}
 }
