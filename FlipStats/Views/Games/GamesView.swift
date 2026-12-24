@@ -7,6 +7,7 @@ struct GamesView: View {
 
 	@State private var path: [Game] = []
 	@State private var isCreatingGame = false
+	@State private var isShowingSettings = false
 	@State private var gameToDelete: Game?
 
 	private var runningGames: [Game] {
@@ -51,12 +52,21 @@ struct GamesView: View {
 				GameDetailView(game: game)
 			}
 			.toolbar {
+				ToolbarItem(placement: .topBarLeading) {
+					Button("Einstellungen", systemImage: "gearshape") {
+						isShowingSettings = true
+					}
+					.accessibilityIdentifier("settingsButton")
+				}
 				ToolbarItem(placement: .primaryAction) {
 					Button("Neues Spiel", systemImage: "plus") {
 						isCreatingGame = true
 					}
 					.accessibilityIdentifier("newGameButton")
 				}
+			}
+			.sheet(isPresented: $isShowingSettings) {
+				SettingsView()
 			}
 			.sheet(isPresented: $isCreatingGame) {
 				NewGameView { game in

@@ -52,6 +52,23 @@ Launch arguments for development:
 - `--uitesting`: keeps all data in memory only.
 - `--sample-data`: inserts example players and games on launch.
 
+## Crash reports
+
+When FlipStats crashes, it sends a report to the developer the next time it starts, so the crash can be fixed. To turn that off, tap the gear on the *Spiele* tab and turn off *Absturzberichte senden*.
+
+The reports go to `rustrak.kittmedia.com`, the developer's own server. It runs [Rustrak](https://rustrak.dev), an open source error tracker, so no third party receives them. The app creates them with the [Sentry SDK](https://github.com/getsentry/sentry-cocoa).
+
+A report contains:
+
+- where in the code the app crashed, and what its other threads were doing at that moment
+- the error message, and the file paths of the app and the system libraries it uses
+- the version of the app and when it was started
+- the device model, the system version, the region setting and the memory
+
+It contains no name, no account and no ID of you or your device. As with every connection, the server sees the IP address the report comes from. Nothing is sent unless the app crashes: no usage statistics, no network requests and no screenshots.
+
+For development: [`CrashReporter.swift`](FlipStats/Support/CrashReporter.swift) is the same in all of the developer's apps, and [`CrashReporterDSN.swift`](FlipStats/Support/CrashReporterDSN.swift) names the Rustrak project the reports go to, one per app and platform. Debug builds report nothing, unless they get a DSN in the environment variable `CRASH_REPORTER_DSN`. Then `kill -SEGV <pid>` makes a report to try it with. Crashes aren't reported while a debugger is attached.
+
 ## Release
 
 Everything for the App Store listing is in [AppStore/metadata.md](AppStore/metadata.md): texts, URLs, review notes, privacy and age rating answers. The privacy policy is [PRIVACY.md](PRIVACY.md).
