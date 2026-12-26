@@ -19,12 +19,12 @@ The texts do not mention "Flip 7": a third-party trademark in the name, subtitle
 
 If the name "FlipStats" is taken, App Store Connect says so when you create the app.
 
-## Version 0.2.0
+## Version 0.3.0
 
 ### What's New [4000]
 
 ```text
-Neu sind Totenköpfe: Wenn jemand in einer Runde etwas Schlechtes tut, bekommt er einen Totenkopf – auch mehrere pro Runde. Totenköpfe bleiben in den folgenden Runden erhalten, bis du sie wieder entfernst. In der Rundenübersicht siehst du, in welcher Runde jemand einen bekommen oder verloren hat, und die Statistik zählt, wie viele Totenköpfe jeder Spieler insgesamt erhalten hat.
+Stürzt FlipStats ab, sendet die App jetzt einen technischen Bericht, damit der Fehler behoben werden kann. Er enthält weder deine Spieler und Spiele noch eine Kennung von dir oder deinem Gerät. Im Tab „Spiele“ findest du hinter dem Zahnrad die neuen Einstellungen, in denen du das ausschalten kannst.
 ```
 
 ### Promotional text [170]
