@@ -58,6 +58,8 @@ struct StatisticsView: View {
 		}
 	}
 
+	/// The picker has its own section: as a row above the players, it would cut off their rounded background.
+	@ViewBuilder
 	private var rankingSection: some View {
 		Section {
 			Picker("Sortierung", selection: $sortOrder.animation()) {
@@ -70,12 +72,15 @@ struct StatisticsView: View {
 			.pickerStyle(.segmented)
 			.listRowBackground(Color.clear)
 			.listRowInsets(EdgeInsets())
+		} header: {
+			Text("Rangliste")
+		}
+		.listSectionSpacing(.compact)
 
+		Section {
 			ForEach(Array(statistics.enumerated()), id: \.element.id) { index, entry in
 				PlayerStatisticsRow(rank: index + 1, statistics: entry, highlighted: sortOrder)
 			}
-		} header: {
-			Text("Rangliste")
 		}
 	}
 }
