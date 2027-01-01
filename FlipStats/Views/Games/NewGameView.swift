@@ -82,6 +82,7 @@ struct NewGameView: View {
 								Image(systemName: "plus.circle.fill")
 									.foregroundStyle(Color.accentColor)
 									.font(.title3)
+								PlayerAvatar(player: player, size: 30)
 								Text(player.name)
 									.foregroundStyle(Color.primary)
 							}
@@ -113,6 +114,9 @@ struct NewGameView: View {
 				} footer: {
 					Text("Erreicht jemand am Ende einer Runde diese Punktzahl, endet das Spiel.")
 				}
+			}
+			.task {
+				await AvatarImageCache.preload(players.compactMap(\.avatarImageData))
 			}
 			.navigationTitle("Neues Spiel")
 			.navigationBarTitleDisplayMode(.inline)
