@@ -2,13 +2,75 @@ import SwiftData
 import SwiftUI
 
 struct GameDetailView: View {
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
+
 	let game: Game
 
 	@State private var roundEditor: RoundEditorContext?
 	@State private var shouldOfferFinish = false
 	@State private var isShowingFinishPrompt = false
 
+	/// An iPhone in landscape shows the totals in big numbers instead of the details.
+	private var isScoreboard: Bool {
+		verticalSizeClass == .compact
+	}
+
 	var body: some View {
+		// The container keeps its identity when the device rotates, so an open sheet stays open.
+		ZStack {
+			if isScoreboard {
+				ScoreboardView(game: game)
+			} else {
+				details
+			}
+		}
+		.navigationTitle(game.createdAt.formatted(.dateTime.day().month().year()))
+		.navigationBarTitleDisplayMode(.inline)
+		.toolbar(isScoreboard ? .hidden : .automatic, for: .tabBar)
+		.toolbar {
+			if isScoreboard, !game.isFinished {
+				ToolbarItem(placement: .primaryAction) {
+					Button {
+						roundEditor = RoundEditorContext(round: nil)
+					} label: {
+						Text("Runde \(game.roundCount + 1) eintragen")
+					}
+					.accessibilityIdentifier("addRoundButton")
+				}
+			}
+
+			ToolbarItem(placement: .primaryAction) {
+				Menu("Mehr", systemImage: "ellipsis.circle") {
+					if game.isFinished {
+						Button("Spiel fortsetzen", systemImage: "play.fill") {
+							game.reopen()
+						}
+					} else {
+						Button("Spiel beenden", systemImage: "flag.checkered") {
+							game.finish()
+						}
+						.disabled(game.roundCount == 0)
+					}
+				}
+				.accessibilityIdentifier("gameMenu")
+			}
+		}
+		.sheet(item: $roundEditor, onDismiss: offerFinishIfNeeded) { context in
+			RoundEntryView(game: game, round: context.round) { isNewRound in
+				shouldOfferFinish = isNewRound && game.hasReachedTarget && !game.isFinished
+			}
+		}
+		.alert("Zielpunktzahl erreicht", isPresented: $isShowingFinishPrompt) {
+			Button("Spiel beenden") {
+				game.finish()
+			}
+			Button("Weiterspielen", role: .cancel) {}
+		} message: {
+			Text(finishMessage)
+		}
+	}
+
+	private var details: some View {
 		List {
 			statusSection
 
@@ -40,25 +102,6 @@ struct GameDetailView: View {
 				}
 			}
 		}
-		.navigationTitle(game.createdAt.formatted(.dateTime.day().month().year()))
-		.navigationBarTitleDisplayMode(.inline)
-		.toolbar {
-			ToolbarItem(placement: .primaryAction) {
-				Menu("Mehr", systemImage: "ellipsis.circle") {
-					if game.isFinished {
-						Button("Spiel fortsetzen", systemImage: "play.fill") {
-							game.reopen()
-						}
-					} else {
-						Button("Spiel beenden", systemImage: "flag.checkered") {
-							game.finish()
-						}
-						.disabled(game.roundCount == 0)
-					}
-				}
-				.accessibilityIdentifier("gameMenu")
-			}
-		}
 		.safeAreaInset(edge: .bottom) {
 			if !game.isFinished {
 				Button {
@@ -74,19 +117,6 @@ struct GameDetailView: View {
 				.padding(.vertical, 8)
 				.accessibilityIdentifier("addRoundButton")
 			}
-		}
-		.sheet(item: $roundEditor, onDismiss: offerFinishIfNeeded) { context in
-			RoundEntryView(game: game, round: context.round) { isNewRound in
-				shouldOfferFinish = isNewRound && game.hasReachedTarget && !game.isFinished
-			}
-		}
-		.alert("Zielpunktzahl erreicht", isPresented: $isShowingFinishPrompt) {
-			Button("Spiel beenden") {
-				game.finish()
-			}
-			Button("Weiterspielen", role: .cancel) {}
-		} message: {
-			Text(finishMessage)
 		}
 	}
 
