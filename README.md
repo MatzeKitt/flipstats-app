@@ -7,7 +7,7 @@ An iOS app to keep score in the card game Flip 7 and track statistics across gam
 - **Spieler**: create, rename and delete players (deleted players stay visible by name in past games).
 - **Avatare**: pick a predefined emoji, any emoji, Memoji sticker or Genmoji from the emoji keyboard, a photo, or an image generated from a description with Image Playground (iOS 18.1+ with Apple Intelligence). Background colors and a random option included; without an avatar, the initials are shown.
 - **Spiele**: start a game, pick the players and set their play order by drag and drop. Set the target score (200 by default).
-- **Runden**: enter the points of every player per round. Totals, standings and progress to the target score update automatically. Tap a round in the table to edit or delete it.
+- **Runden**: enter the points of every player per round. Totals, standings and progress to the target score update automatically. Tap a round in the table to edit or delete it. The player who begins the round is highlighted; it's the next one in play order every round.
 - **Totenköpfe**: give players one or more skulls per round when they did something bad. Skulls stay with a player over the following rounds until they get removed in a later round. The round table logs which skulls were received or removed in each round, the standings show the current ones; they don't change the points.
 - **Spielende**: once someone reaches the target score, the app offers to finish the game. Ties count as a win for every leader.
 - **Statistik**: games, wins, points, average points per game, skulls received, and win rate per player, sortable by each metric. Only finished games count.

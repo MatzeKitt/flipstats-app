@@ -17,7 +17,8 @@ struct GameDetailView: View {
 					StandingRow(
 						rank: rank + 1,
 						participant: participant,
-						game: game
+						game: game,
+						isStarting: participant == game.nextStartingParticipant
 					)
 				}
 			}
@@ -157,6 +158,8 @@ private struct StandingRow: View {
 	let rank: Int
 	let participant: GameParticipant
 	let game: Game
+	/// Whether the participant begins the next round.
+	let isStarting: Bool
 
 	private var isLeader: Bool {
 		game.roundCount > 0 && participant.total == game.highestTotal
@@ -191,6 +194,10 @@ private struct StandingRow: View {
 							.font(.caption)
 							.accessibilityLabel(Formatting.skulls(participant.skullCount))
 					}
+
+					if isStarting {
+						StartingPlayerBadge()
+					}
 				}
 
 				ProgressView(value: Double(min(participant.total, game.targetScore)), total: Double(game.targetScore))
@@ -211,6 +218,7 @@ private struct StandingRow: View {
 			.frame(minWidth: 50, alignment: .trailing)
 		}
 		.padding(.vertical, 2)
+		.startingPlayerRowBackground(isStarting)
 	}
 }
 

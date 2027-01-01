@@ -127,12 +127,19 @@ struct RoundEntryView: View {
 		let previousPoints = round.flatMap { participant.score(inRound: $0) } ?? 0
 		let baseTotal = participant.total - previousPoints
 		let newTotal = baseTotal + points[index]
+		let isStarting = participant == game.startingParticipant(inRound: roundIndex)
 
 		return HStack(spacing: 12) {
 			PlayerAvatar(participant: participant, size: 32)
 
 			VStack(alignment: .leading, spacing: 2) {
-				Text(participant.displayName)
+				HStack(spacing: 6) {
+					Text(participant.displayName)
+
+					if isStarting {
+						StartingPlayerBadge()
+					}
+				}
 				Text("Gesamt: \(baseTotal) → \(newTotal)")
 					.font(.caption.monospacedDigit())
 					.foregroundStyle(newTotal >= game.targetScore ? Color.flipCoral : Color.secondary)
@@ -159,6 +166,7 @@ struct RoundEntryView: View {
 		.onTapGesture {
 			focusedIndex = index
 		}
+		.startingPlayerRowBackground(isStarting)
 	}
 
 	private func skullRow(for index: Int) -> some View {

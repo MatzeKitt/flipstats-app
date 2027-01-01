@@ -25,6 +25,7 @@
 		65C66C1A8D940415675BC2EE /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC293E92DBA071E4FC475C92 /* Palette.swift */; };
 		67A1C959BC0A94C0C3318310 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EF746F29161A1BC99AFA959C /* Assets.xcassets */; };
 		70FC6D2B8C6A72C26B3F5B7A /* CrashReporterDSN.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978D6DD2AE3277400441D26C /* CrashReporterDSN.swift */; };
+		75ED7C4A932F1F3A49E8FAF7 /* StartingPlayerBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866B789997C2F432D6043012 /* StartingPlayerBadge.swift */; };
 		791838D99B755BF9CB9855B4 /* GameParticipant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94927056FB86C90415E8EF08 /* GameParticipant.swift */; };
 		80A35AFB87C09DBB494D2961 /* PlayerFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 250407B771572082242258B2 /* PlayerFormView.swift */; };
 		895CD585D5E1BB28FDF49F7A /* AvatarGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76EAF00F600730F82B0F269 /* AvatarGenerator.swift */; };
@@ -79,6 +80,7 @@
 		7061F29DA8EB1BB5D303A110 /* PlayerStatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerStatisticsTests.swift; sourceTree = "<group>"; };
 		77450B580462CADDEB4DA408 /* ScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotUITests.swift; sourceTree = "<group>"; };
 		78E4CDEDB9E13F40A1817E0E /* AppearanceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceUITests.swift; sourceTree = "<group>"; };
+		866B789997C2F432D6043012 /* StartingPlayerBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartingPlayerBadge.swift; sourceTree = "<group>"; };
 		86A4D4C65F19BA00E79EB2DB /* ReorderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderUITests.swift; sourceTree = "<group>"; };
 		8B3CC583B4688CE6D7BCC8FA /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
 		8C92FC5765FF2B29CFA3AC84 /* AvatarUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarUITests.swift; sourceTree = "<group>"; };
@@ -189,6 +191,7 @@
 			isa = PBXGroup;
 			children = (
 				190419B29C3EBEC350C5026D /* PlayerAvatar.swift */,
+				866B789997C2F432D6043012 /* StartingPlayerBadge.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -433,6 +436,7 @@
 				3D2DE0EE1B5C5FF32A6598C8 /* RoundsTable.swift in Sources */,
 				C13B73319B9FD421D22FB4A3 /* SampleData.swift in Sources */,
 				B3DAA5A6CF526EA135E46154 /* SettingsView.swift in Sources */,
+				75ED7C4A932F1F3A49E8FAF7 /* StartingPlayerBadge.swift in Sources */,
 				BE0106548D6C9C01CED64E88 /* StatisticsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
