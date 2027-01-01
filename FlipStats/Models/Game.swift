@@ -50,6 +50,20 @@ final class Game {
 		participants.sorted { $0.order < $1.order }
 	}
 
+	/// Who begins a round: the first player in round 1, then the next one in play order every round.
+	func startingParticipant(inRound round: Int) -> GameParticipant? {
+		guard round >= 0, !participants.isEmpty else {
+			return nil
+		}
+
+		return orderedParticipants[round % participants.count]
+	}
+
+	/// Who begins the round to be played next; `nil` once the game is finished.
+	var nextStartingParticipant: GameParticipant? {
+		isFinished ? nil : startingParticipant(inRound: roundCount)
+	}
+
 	/// Participants by total points (highest first), ties keep the play order.
 	var standings: [GameParticipant] {
 		participants.sorted { lhs, rhs in

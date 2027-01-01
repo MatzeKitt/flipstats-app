@@ -71,6 +71,19 @@ enum AvatarImage {
 enum AvatarImageCache {
 	private static let cache = NSCache<NSData, UIImage>()
 
+	/// Decodes images ahead of time, so they appear without a delay when scrolling to them.
+	static func preload(_ images: [Data]) async {
+		for data in images where cache.object(forKey: data as NSData) == nil {
+			guard !Task.isCancelled else {
+				return
+			}
+
+			if let image = await UIImage(data: data)?.byPreparingForDisplay() {
+				cache.setObject(image, forKey: data as NSData)
+			}
+		}
+	}
+
 	static func image(for data: Data) -> UIImage? {
 		let key = data as NSData
 

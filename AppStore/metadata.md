@@ -19,12 +19,12 @@ The texts do not mention "Flip 7": a third-party trademark in the name, subtitle
 
 If the name "FlipStats" is taken, App Store Connect says so when you create the app.
 
-## Version 0.3.0
+## Version 0.4.0
 
 ### What's New [4000]
 
 ```text
-Stürzt FlipStats ab, sendet die App jetzt einen technischen Bericht, damit der Fehler behoben werden kann. Er enthält weder deine Spieler und Spiele noch eine Kennung von dir oder deinem Gerät. Im Tab „Spiele“ findest du hinter dem Zahnrad die neuen Einstellungen, in denen du das ausschalten kannst.
+Drehst du dein iPhone während eines Spiels ins Querformat, siehst du jetzt alle Punktestände in großen Zahlen, die auch vom anderen Ende des Tisches noch lesbar sind. Außerdem ist markiert, wer die Runde beginnt. Das wechselt jede Runde in der festgelegten Reihenfolge. Beim Anlegen eines Spiels erscheinen die Avatare nun direkt bei allen verfügbaren Spielern, und die Rangliste in der Statistik hat wieder einen sauberen Hintergrund.
 ```
 
 ### Promotional text [170]
@@ -39,7 +39,7 @@ Zähl die Punkte jeder Runde, sieh sofort, wer vorne liegt, und behalte über al
 FlipStats ersetzt den Punkteblock für Kartenspiele, bei denen man über mehrere Runden Punkte sammelt, bis jemand die Zielpunktzahl erreicht. Voreingestellt sind 200 Punkte, du kannst die Zielpunktzahl aber für jedes Spiel ändern.
 
 SPIELE
-Wähle die Mitspieler aus und lege die Reihenfolge per Drag-and-drop fest. Nach jeder Runde trägst du die Punkte ein – leere Felder zählen als 0, etwa wenn jemand ausgeschieden ist. Gesamtpunkte, Platzierung und der Fortschritt bis zum Ziel aktualisieren sich dabei von selbst. Hast du dich vertippt, tippst du einfach auf die Runde und korrigierst sie.
+Wähle die Mitspieler aus und lege die Reihenfolge per Drag-and-drop fest. Nach jeder Runde trägst du die Punkte ein – leere Felder zählen als 0, etwa wenn jemand ausgeschieden ist. Gesamtpunkte, Platzierung und der Fortschritt bis zum Ziel aktualisieren sich dabei von selbst. Hast du dich vertippt, tippst du einfach auf die Runde und korrigierst sie. Wer die Runde beginnt, ist markiert und wechselt jedes Mal in der festgelegten Reihenfolge. Im Querformat zeigt das iPhone alle Punktestände in großen Zahlen.
 
 SPIELENDE
 Sobald jemand die Zielpunktzahl erreicht, bietet FlipStats an, das Spiel zu beenden. Bei Gleichstand zählt das Spiel für alle Führenden als Sieg.

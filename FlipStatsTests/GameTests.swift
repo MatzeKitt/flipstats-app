@@ -33,6 +33,23 @@ struct GameTests {
 		#expect(game.leaders.isEmpty)
 	}
 
+	@Test func startingPlayerRotatesEveryRound() {
+		let game = Game.create(players: makePlayers("Clara", "Anna", "Ben"), in: context)
+		#expect(game.nextStartingParticipant?.displayName == "Clara")
+
+		game.addRound([10, 20, 30])
+		#expect(game.nextStartingParticipant?.displayName == "Anna")
+
+		game.addRound([10, 20, 30])
+		game.addRound([10, 20, 30])
+		#expect(game.nextStartingParticipant?.displayName == "Clara")
+		#expect(game.startingParticipant(inRound: 2)?.displayName == "Ben")
+
+		game.finish()
+		#expect(game.nextStartingParticipant == nil)
+		#expect(Game().nextStartingParticipant == nil)
+	}
+
 	@Test func sumsRoundsPerPlayer() {
 		let game = Game.create(players: makePlayers("Anna", "Ben"), in: context)
 
